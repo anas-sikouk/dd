@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AtlantaSanad AI | Sidi Kacem</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --atlant-blue: #0054a6; 
+            --atlant-red: #e4034f; 
+            --bg: #f4f7f6;
+            --white: #ffffff;
+        }
+        body { margin: 0; background: var(--bg); font-family: 'Segoe UI', Tahoma, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        
+        #app { 
+            width: 95%; max-width: 480px; height: 90vh; 
+            background: var(--white); border-radius: 30px; 
+            display: flex; flex-direction: column; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15); 
+            overflow: hidden; position: relative;
+        }
+
+        /* واجهة الدخول */
+        #login-screen {
+            position: absolute; inset: 0; background: var(--white); z-index: 100;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center;
+        }
+        .brand-logo { width: 80px; height: 80px; background: var(--atlant-blue); color: white; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; margin-bottom: 20px; border-bottom: 5px solid var(--atlant-red); }
+
+        .login-input { width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #eee; border-radius: 15px; outline: none; font-size: 16px; }
+        .login-input:focus { border-color: var(--atlant-blue); }
+        .btn-start { width: 100%; padding: 16px; background: var(--atlant-blue); color: white; border: none; border-radius: 15px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-start:hover { background: var(--atlant-red); }
+
+        /* الهيدر */
+        header { padding: 15px 25px; background: white; border-bottom: 2px solid #f0f0f0; display: flex; align-items: center; gap: 12px; }
+        .mini-logo { width: 40px; height: 40px; background: var(--atlant-blue); border-radius: 10px; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        /* منطقة المحادثة */
+        #chat-content { flex: 1; padding: 20px; overflow-y: auto; background: #f9fbff; display: flex; flex-direction: column; gap: 15px; }
+        .msg { max-width: 85%; padding: 14px 18px; border-radius: 22px; font-size: 14.5px; line-height: 1.6; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .bot-msg { background: white; color: #333; align-self: flex-start; border-bottom-right-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); border-right: 4px solid var(--atlant-blue); }
+        .user-msg { background: var(--atlant-blue); color: white; align-self: flex-end; border-bottom-left-radius: 4px; }
+
+        /* أزرار الخيارات */
+        .chips-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .chip { background: white; border: 1.5px solid var(--atlant-blue); color: var(--atlant-blue); padding: 8px 16px; border-radius: 25px; font-size: 13px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .chip:hover { background: var(--atlant-blue); color: white; }
+
+        /* الفوتر */
+        footer { padding: 20px; background: white; display: flex; gap: 10px; border-top: 1px solid #eee; }
+        #user-input { flex: 1; padding: 12px 20px; border: 1px solid #ddd; border-radius: 30px; outline: none; }
+        .send-btn { background: var(--atlant-red); color: white; border: none; width: 48px; height: 48px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+        .call-btn { background: #27ae60; color: white; padding: 12px; border-radius: 15px; text-align: center; text-decoration: none; font-weight: bold; display: block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="login-screen">
+        <div class="brand-logo">AS</div>
+        <h2 style="color:var(--atlant-blue); margin-bottom: 5px;">وكالة سيدي قاسم</h2>
+        <p style="color:#666; margin-bottom: 30px;">مرحباً بك في AtlantaSanad</p>
+        <input type="text" id="reg-name" class="login-input" placeholder="الاسم الكامل">
+        <select id="reg-lang" class="login-input">
+            <option value="ar">الدارجة المغربية</option>
+            <option value="fr">Français</option>
+        </select>
+        <button class="btn-start" onclick="initApp()">ابدأ المحادثة</button>
+    </div>
+
+    <header>
+        <div class="mini-logo">AS</div>
+        <div style="flex:1">
+            <b style="color:var(--atlant-blue); font-size: 15px;">AtlantaSanad AI</b><br>
+            <small style="color:#27ae60"><i class="fas fa-circle" style="font-size: 8px;"></i> متصل الآن</small>
+        </div>
+    </header>
+
+    <div id="chat-content"></div>
+
+    <footer id="footer-ui" style="display:none;">
+        <input type="text" id="user-input" placeholder="اسأل عن التأمين، الحوادث...">
+        <button class="send-btn" onclick="handleSend()"><i class="fas fa-paper-plane"></i></button>
+    </footer>
+</div>
+
+<script>
+    // --- قاعدة بيانات موسعة جداً ---
+    const MEGA_DB = {
+        keywords: {
+            auto: ["طوموبيل", "سيارة", "auto", "voiture", "vitesse", "موطور", "تريبورتور", "moto", "camion", "شاحنة", "devis", "vignette", "ضريبة", "matricule", "لوحة"],
+            accident: ["حادثة", "كسيدة", "accident", "constat", "خبير", "expert", "تعويض", "remboursement", "sinistre", "اصلاح", "garage", "صدمة"],
+            health: ["كنوبس", "cnops", "مرض", "دوسي", "maladie", "mutuelle", "amc", "تغطية", "dentaire", "نظارات", "optique"],
+            travel: ["سفر", "فيزا", "visa", "voyage", "شنغن", "schengen", "tassfir", "assistance"],
+            location: ["عنوان", "فين جات", "سيدي قاسم", "sidi kacem", "lieu", "adresse", "تلفون", "رقم", "contact"]
+        },
+        responses: {
+            ar: {
+                auto: "🚗 **تأمين العربات:**\nنؤمن السيارات، الشاحنات، والموتورات بأحسن الأثمنة. سيفط لينا رقم اللوحة (Matricule) باش نعطيوك ثمن دقيق!",
+                accident: "🛡️ **الحوادث:**\nعمر المعاينة الودية (Constat) وصور الأضرار. عندك أجل 5 أيام باش تجيب الملف للوكالة فحي الجديد.",
+                health: "🏥 **التغطية الصحية:**\nحنا متخصصين فملفات CNOPS و AMC. جيب الدوسي ديالك للوكالة وحنا نتبعو ليك التعويض.",
+                travel: "✈️ **تأمين السفر:**\nالشهادة الضرورية لفيزا شنغن متوفرة عندنا بأقل ثمن وتغطية طبية شاملة.",
+                location: "📍 **العنوان:** سيدي قاسم، حي الجديد (Nouveau Quartier). \n📞 الهاتف: 0537595910",
+                welcome: "مرحباً {name}! كيفاش نقدر نعاونك اليوم؟ اختار من الأزرار أو سولني على أي حاجة."
+            },
+            fr: {
+                auto: "🚗 **Assurance Auto :**\nNous assurons tous types de véhicules. Envoyez-nous votre matricule pour un devis personnalisé !",
+                accident: "🛡️ **Accident/Sinistre :**\nRemplissez le constat amiable et déposez-le sous 5 jours en agence. Nous gérons l'expertise.",
+                health: "🏥 **Santé/AMC :**\nGestion de vos dossiers CNOPS et mutuelles. Nous assurons un suivi rigoureux de vos remboursements.",
+                travel: "✈️ **Assurance Voyage :**\nAttestation Visa Schengen immédiate avec une couverture médicale mondiale complète.",
+                location: "📍 **Adresse :** Sidi Kacem, Nouveau Quartier. \n📞 Tél : 0537595910",
+                welcome: "Bonjour {name} ! Comment puis-je vous aider ? Choisissez une option ou posez votre question."
+            }
+        }
+    };
+
+    let user = { name: '', lang: 'ar' };
+    const chatContent = document.getElementById('chat-content');
+
+    function initApp() {
+        user.name = document.getElementById('reg-name').value;
+        user.lang = document.getElementById('reg-lang').value;
+        if(!user.name) return alert("المرجو إدخال الاسم");
+
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('footer-ui').style.display = 'flex';
+        
+        const greet = MEGA_DB.responses[user.lang].welcome.replace('{name}', user.name);
+        addMsg('bot', greet);
+        renderChips();
+    }
+
+    function renderChips() {
+        const chips = user.lang === 'ar' ? 
+            ["🚗 تأمين سيارة", "🛡️ حادثة سير", "🏥 ملفات المرض", "📍 الموقع"] :
+            ["🚗 Devis Auto", "🛡️ Sinistre", "🏥 Santé/CNOPS", "📍 Adresse"];
+        
+        const container = document.createElement('div');
+        container.className = 'chips-container';
+        chips.forEach(c => {
+            const btn = document.createElement('div');
+            btn.className = 'chip';
+            btn.innerText = c;
+            btn.onclick = () => handleSend(c);
+            container.appendChild(btn);
+        });
+        chatContent.appendChild(container);
+        chatContent.scrollTop = chatContent.scrollHeight;
+    }
+
+    async function handleSend(preText = null) {
+        const input = document.getElementById('user-input');
+        const text = preText || input.value.trim();
+        if(!text) return;
+
+        addMsg('user', text);
+        input.value = '';
+
+        // 1. محاولة الرد من قاعدة البيانات المحلية أولاً (سرعة فائقة)
+        const localReply = analyzeLocal(text);
+        
+        const loading = document.createElement('div');
+        loading.className = 'msg bot-msg';
+        loading.innerText = "...";
+        chatContent.appendChild(loading);
+
+        if(localReply) {
+            setTimeout(() => {
+                loading.remove();
+                addMsg('bot', localReply);
+                checkForContact(localReply);
+                renderChips();
+            }, 500);
+        } else {
+            // 2. إذا لم يجد جواباً محلياً، يذهب للذكاء الاصطناعي
+            try {
+                const response = await fetch("http://localhost:3000/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: text, userName: user.name, lang: user.lang })
+                });
+                const data = await response.json();
+                loading.remove();
+                addMsg('bot', data.reply);
+                renderChips();
+            } catch (e) {
+                loading.innerText = "عذراً، السيرفر غير متصل. المرجو المحاولة لاحقاً.";
+            }
+        }
+    }
+
+    function analyzeLocal(txt) {
+        txt = txt.toLowerCase();
+        for (let key in MEGA_DB.keywords) {
+            if (MEGA_DB.keywords[key].some(k => txt.includes(k))) {
+                return MEGA_DB.responses[user.lang][key];
+            }
+        }
+        return null;
+    }
+
+    function checkForContact(reply) {
+        if(reply.includes('📍') || reply.includes('0537')) {
+            const a = document.createElement('a');
+            a.className = 'call-btn';
+            a.href = 'tel:0537595910';
+            a.innerHTML = '<i class="fas fa-phone"></i> اتصل بالوكالة الآن';
+            chatContent.appendChild(a);
+        }
+    }
+
+    function addMsg(role, text) {
+        const d = document.createElement('div');
+        d.className = `msg ${role}-msg`;
+        d.innerHTML = text.replace(/\n/g, '<br>');
+        chatContent.appendChild(d);
+        chatContent.scrollTop = chatContent.scrollHeight;
+    }
+</script>
+</body>
+</html>
